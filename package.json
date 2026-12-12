@@ -1,0 +1,46 @@
+{
+  "name": "pumpfun-api",
+  "version": "1.0.0",
+  "description": "pump.fun API client for JavaScript: new launches, bonding curve progress, graduations, dev history, first buyers, bundles, holders and a live WebSocket stream, in one zero-dependency package. memecoinapi.com",
+  "type": "module",
+  "main": "index.js",
+  "exports": "./index.js",
+  "files": [
+    "index.js",
+    "lib"
+  ],
+  "scripts": {
+    "test": "node --test test/run.test.js"
+  },
+  "keywords": [
+    "memecoin",
+    "solana",
+    "pumpfun",
+    "pump-fun",
+    "crypto",
+    "memecoin-api",
+    "solana-api",
+    "web3",
+    "pumpfun-api",
+    "pump-fun-api",
+    "pumpfun-sdk",
+    "bonding-curve",
+    "pumpswap",
+    "nodejs",
+    "javascript",
+    "sdk",
+    "trading-bot",
+    "websocket",
+    "new-tokens",
+    "letsbonk"
+  ],
+  "homepage": "https://memecoinapi.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blixtrade/pumpfun-api.git"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
