@@ -1,5 +1,5 @@
 {
-  "name": "pumpfun-api",
+  "name": "@blixtrade/pumpfun-api",
   "version": "1.0.0",
   "description": "pump.fun API client for JavaScript: new launches, bonding curve progress, graduations, dev history, first buyers, bundles, holders and a live WebSocket stream, in one zero-dependency package. memecoinapi.com",
   "type": "module",
@@ -42,5 +42,11 @@
   "license": "MIT",
   "engines": {
     "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "bugs": {
+    "url": "https://github.com/blixtrade/pumpfun-api/issues"
   }
 }
