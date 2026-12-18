@@ -6,7 +6,7 @@ export { API, KEY_URL, MemecoinApiError };
 // pump.firstBuyers(mint, { limit: 20 }). Every call returns the endpoint's data.
 function ep(method, path, pathNames, queryNames) {
   return (...args) => {
-    const o = args.length > pathNames.length && typeof args[pathNames.length] === 'object' ? args[pathNames.length] : {};
+    const o = args.length > pathNames.length && args[pathNames.length] && typeof args[pathNames.length] === 'object' ? args[pathNames.length] : {};
     let p = path;
     pathNames.forEach((n, i) => { p = p.replace(':' + n, addr(args[i], n)); });
     const query = {};
