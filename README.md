@@ -7,16 +7,16 @@ pump.fun API client for JavaScript: new launches, bonding curve progress, gradua
   &nbsp;<a href="https://memecoinapi.com/keys"><b>Get an API key &rarr;</b></a>
 </p>
 
-![license](https://img.shields.io/badge/license-MIT-green) ![node](https://img.shields.io/badge/node-%3E%3D18-blue) ![deps](https://img.shields.io/badge/dependencies-0-brightgreen)
+[![npm version](https://img.shields.io/npm/v/%40blixtrade%2Fpumpfun-api?color=14f195)](https://www.npmjs.com/package/@blixtrade/pumpfun-api) [![npm downloads](https://img.shields.io/npm/dm/%40blixtrade%2Fpumpfun-api)](https://www.npmjs.com/package/@blixtrade/pumpfun-api) ![license](https://img.shields.io/badge/license-MIT-green) ![node](https://img.shields.io/badge/node-%3E%3D18-blue) ![deps](https://img.shields.io/badge/dependencies-0-brightgreen)
 
 ## Use it from Node
 
 ```bash
-npm install github:blixtrade/pumpfun-api
+npm install @blixtrade/pumpfun-api
 ```
 
 ```js
-import { pump, stream } from 'pumpfun-api';
+import { pump, stream } from '@blixtrade/pumpfun-api';
 
 const { launches } = await pump.launches({ limit: 10 });
 const mint = launches[0].mint;
