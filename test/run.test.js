@@ -28,3 +28,18 @@ test('stream onError/onClose and reconnect re-subscribes', async () => {
   assert.deepEqual(JSON.parse(instances[1].sent[0]), { subscribe: 'launches' });
   instances[1].close();
 });
+test('stream close closes the active reconnected socket', async () => {
+  const { stream } = await import('../index.js');
+  const instances = [];
+  class MockWS { constructor(url) { this.url = url; this.sent = []; this.closed = false; instances.push(this); } send(s) { this.sent.push(s); } close() { this.closed = true; this.onclose?.({ code: 1006 }); } }
+  const ws = stream({ key: 'k', WebSocketImpl: MockWS, reconnect: true, maxReconnectMs: 1 });
+  ws.onopen();
+  ws.onclose({ code: 1006 });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(instances.length, 2);
+  instances[1].onopen();
+  ws.close();
+  assert.equal(instances[1].closed, true);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(instances.length, 2);
+});
