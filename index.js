@@ -3,11 +3,20 @@ export { API, KEY_URL, MemecoinApiError };
 
 // pump.fun calls from memecoinapi.com. Path values are positional, the rest go in the last argument:
 // pump.firstBuyers(mint, { limit: 20 }). Every call returns the endpoint's data.
+
+/** Path segment for a launchpad slug (e.g. 'pumpfun', 'letsbonk'), not a Solana address. */
+function slug(s) {
+  if (typeof s !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(s)) {
+    throw new MemecoinApiError(`That doesn't look like a launchpad: ${s}`, 400, 'bad_launchpad');
+  }
+  return encodeURIComponent(s);
+}
+
 function ep(method, path, pathNames, queryNames) {
   return (...args) => {
-    const o = args.length > pathNames.length && typeof args[pathNames.length] === 'object' ? args[pathNames.length] : {};
+    const o = args.length > pathNames.length && args[pathNames.length] && typeof args[pathNames.length] === 'object' ? args[pathNames.length] : {};
     let p = path;
-    pathNames.forEach((n, i) => { p = p.replace(':' + n, addr(args[i], n)); });
+    pathNames.forEach((n, i) => { p = p.replace(':' + n, n === 'pad' ? slug(args[i]) : addr(args[i], n)); });
     const query = {};
     for (const n of queryNames) if (o[n] != null) query[n] = o[n];
     return call(p, { key: o.key, query, timeoutMs: o.timeoutMs, signal: o.signal });
