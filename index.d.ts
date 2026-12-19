@@ -17,6 +17,7 @@ export interface PumpOptions {
   type?: string;
   timeoutMs?: number;
   signal?: AbortSignal;
+  baseUrl?: string;
 }
 
 export type PumpResult = Promise<any>;
