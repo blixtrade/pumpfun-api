@@ -1,5 +1,4 @@
 import { call, addr, API, KEY_URL, MemecoinApiError } from './lib/client.js';
-import { usd, pct, num, short, ago, yes, table } from './lib/format.js';
 export { API, KEY_URL, MemecoinApiError };
 
 // pump.fun calls from memecoinapi.com. Path values are positional, the rest go in the last argument:
@@ -20,7 +19,7 @@ function ep(method, path, pathNames, queryNames) {
     pathNames.forEach((n, i) => { p = p.replace(':' + n, n === 'pad' ? slug(args[i]) : addr(args[i], n)); });
     const query = {};
     for (const n of queryNames) if (o[n] != null) query[n] = o[n];
-    return call(p, { key: o.key, query });
+    return call(p, { key: o.key, query, timeoutMs: o.timeoutMs, signal: o.signal });
   };
 }
 
