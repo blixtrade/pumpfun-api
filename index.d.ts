@@ -15,6 +15,8 @@ export interface PumpOptions {
   launchpad?: string;
   slots?: number;
   type?: string;
+  timeoutMs?: number;
+  signal?: AbortSignal;
 }
 
 export type PumpResult = Promise<any>;
@@ -59,6 +61,10 @@ export interface StreamOptions {
   channel?: string;
   mint?: string;
   onEvent?: (event: any) => void;
+  onError?: (event: unknown) => void;
+  onClose?: (event: unknown) => void;
+  reconnect?: boolean;
+  maxReconnectMs?: number;
   key?: string;
   WebSocketImpl?: typeof WebSocket;
 }
