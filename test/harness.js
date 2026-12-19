@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 
 const fx = JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url), 'utf8'));
 const routes = {
-  "/v1/memecoin/launches": "launches"
+  "/v1/memecoin/launches": "launches",
+  "/v1/memecoin/pads/[^/]+/launches": "launches",
+  "/v1/memecoin/pads/[^/]+/stats": "launches"
 };
 export let calls = [];
 export const reset = () => { calls = []; };
