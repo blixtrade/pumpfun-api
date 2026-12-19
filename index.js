@@ -90,7 +90,7 @@ export const pump = {
 
 /** Live launches, graduations or one coin's trades over WebSocket (Node 22+, or pass WebSocketImpl). */
 export function stream({ channel = 'launches', mint, onEvent, onError, onClose, reconnect = false, maxReconnectMs = 30000, key = process.env.MEMECOINAPI_KEY, WebSocketImpl = globalThis.WebSocket } = {}) {
-  if (!key) throw new MemecoinApiError('No API key. Make one at ' + KEY_URL, 401, 'missing_api_key')
+  if (!key) throw new MemecoinApiError('No API key. Make one at ' + KEY_URL, 401, 'missing_api_key');
   if (!WebSocketImpl) throw new Error('No WebSocket in this Node: use Node 22+ or pass WebSocketImpl.');
   let stopped = false, attempt = 0, timer, current;
   const connect = () => {
