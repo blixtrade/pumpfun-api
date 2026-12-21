@@ -11,6 +11,20 @@ test('bad wallet fails before a request', async () => { reset(); assert.throws((
 test('null options does not throw', async () => { reset(); const d = await pump.launches(null); assert.ok(d.launches.length); assert.match(calls[0].url, /\/v1\/memecoin\/launches$/); await pump.firstBuyers('So11111111111111111111111111111111111111112', null); assert.match(calls[1].url, /\/v1\/memecoin\/token\/So11111111111111111111111111111111111111112\/first-buyers$/); });
 test('launches honours timeoutMs', async () => { reset(); await assert.rejects(() => pump.launches({ limit: 99, timeoutMs: 1 }), /timed out|TimeoutError|aborted/i); });
 test('launches honours signal', async () => { reset(); const c = new AbortController(); c.abort(new Error('user-aborted')); await assert.rejects(() => pump.launches({ signal: c.signal }), /user-aborted/); });
+test('launches honours per-call baseUrl', async () => { reset(); await pump.launches({ baseUrl: 'https://proxy.example.com/' }); assert.equal(calls[0].url, 'https://proxy.example.com/v1/memecoin/launches'); });
+test('launches honours MEMECOINAPI_URL changed after import', async () => {
+  reset();
+  const prev = process.env.MEMECOINAPI_URL;
+  process.env.MEMECOINAPI_URL = 'https://env.example.com/';
+  try {
+    await pump.launches();
+    assert.equal(calls[0].url, 'https://env.example.com/v1/memecoin/launches');
+    await pump.launches({ baseUrl: 'https://proxy.example.com' });
+    assert.equal(calls[1].url, 'https://proxy.example.com/v1/memecoin/launches');
+  } finally {
+    if (prev === undefined) delete process.env.MEMECOINAPI_URL; else process.env.MEMECOINAPI_URL = prev;
+  }
+});
 test('stream onError/onClose and reconnect re-subscribes', async () => {
   const { stream } = await import('../index.js');
   const instances = [];
