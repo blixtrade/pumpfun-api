@@ -11,6 +11,20 @@ test('bad wallet fails before a request', async () => { reset(); assert.throws((
 test('null options does not throw', async () => { reset(); const d = await pump.launches(null); assert.ok(d.launches.length); assert.match(calls[0].url, /\/v1\/memecoin\/launches$/); await pump.firstBuyers('So11111111111111111111111111111111111111112', null); assert.match(calls[1].url, /\/v1\/memecoin\/token\/So11111111111111111111111111111111111111112\/first-buyers$/); });
 test('launches honours timeoutMs', async () => { reset(); await assert.rejects(() => pump.launches({ limit: 99, timeoutMs: 1 }), /timed out|TimeoutError|aborted/i); });
 test('launches honours signal', async () => { reset(); const c = new AbortController(); c.abort(new Error('user-aborted')); await assert.rejects(() => pump.launches({ signal: c.signal }), /user-aborted/); });
+test('launches honours per-call baseUrl', async () => { reset(); await pump.launches({ baseUrl: 'https://proxy.example.com/' }); assert.equal(calls[0].url, 'https://proxy.example.com/v1/memecoin/launches'); });
+test('launches honours MEMECOINAPI_URL changed after import', async () => {
+  reset();
+  const prev = process.env.MEMECOINAPI_URL;
+  process.env.MEMECOINAPI_URL = 'https://env.example.com/';
+  try {
+    await pump.launches();
+    assert.equal(calls[0].url, 'https://env.example.com/v1/memecoin/launches');
+    await pump.launches({ baseUrl: 'https://proxy.example.com' });
+    assert.equal(calls[1].url, 'https://proxy.example.com/v1/memecoin/launches');
+  } finally {
+    if (prev === undefined) delete process.env.MEMECOINAPI_URL; else process.env.MEMECOINAPI_URL = prev;
+  }
+});
 test('stream onError/onClose and reconnect re-subscribes', async () => {
   const { stream } = await import('../index.js');
   const instances = [];
@@ -28,6 +42,22 @@ test('stream onError/onClose and reconnect re-subscribes', async () => {
   assert.deepEqual(JSON.parse(instances[1].sent[0]), { subscribe: 'launches' });
   instances[1].close();
 });
+test('stream close closes the active reconnected socket', async () => {
+  const { stream } = await import('../index.js');
+  const instances = [];
+  class MockWS { constructor(url) { this.url = url; this.sent = []; this.closed = false; instances.push(this); } send(s) { this.sent.push(s); } close() { this.closed = true; this.onclose?.({ code: 1006 }); } }
+  const ws = stream({ key: 'k', WebSocketImpl: MockWS, reconnect: true, maxReconnectMs: 1 });
+  ws.onopen();
+  ws.onclose({ code: 1006 });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(instances.length, 2);
+  instances[1].onopen();
+  ws.close();
+  assert.equal(instances[1].closed, true);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(instances.length, 2);
+});
+
 
 // Retry tests stub fetch directly (offline) and always restore the harness stub.
 const jsonRes = (status, data, headers) => new Response(JSON.stringify(data), { status, headers });

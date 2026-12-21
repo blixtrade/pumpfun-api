@@ -15,6 +15,9 @@ export interface PumpOptions {
   launchpad?: string;
   slots?: number;
   type?: string;
+  timeoutMs?: number;
+  signal?: AbortSignal;
+  baseUrl?: string;
   /** Retry GET requests on HTTP 429/5xx and network errors. `true` = 2 retries. */
   retry?: boolean | number;
   /** Base delay for retry backoff in milliseconds (default 250). */
@@ -63,6 +66,10 @@ export interface StreamOptions {
   channel?: string;
   mint?: string;
   onEvent?: (event: any) => void;
+  onError?: (event: unknown) => void;
+  onClose?: (event: unknown) => void;
+  reconnect?: boolean;
+  maxReconnectMs?: number;
   key?: string;
   WebSocketImpl?: typeof WebSocket;
 }

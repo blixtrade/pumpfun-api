@@ -19,7 +19,7 @@ function ep(method, path, pathNames, queryNames) {
     pathNames.forEach((n, i) => { p = p.replace(':' + n, n === 'pad' ? slug(args[i]) : addr(args[i], n)); });
     const query = {};
     for (const n of queryNames) if (o[n] != null) query[n] = o[n];
-    return call(p, { key: o.key, query, timeoutMs: o.timeoutMs, signal: o.signal, retry: o.retry, baseDelayMs: o.baseDelayMs });
+    return call(p, { key: o.key, query, timeoutMs: o.timeoutMs, signal: o.signal, baseUrl: o.baseUrl, retry: o.retry, baseDelayMs: o.baseDelayMs });
   };
 }
 
@@ -92,9 +92,10 @@ export const pump = {
 export function stream({ channel = 'launches', mint, onEvent, onError, onClose, reconnect = false, maxReconnectMs = 30000, key = process.env.MEMECOINAPI_KEY, WebSocketImpl = globalThis.WebSocket } = {}) {
   if (!key) throw new MemecoinApiError('No API key. Make one at ' + KEY_URL, 401, 'missing_api_key');
   if (!WebSocketImpl) throw new Error('No WebSocket in this Node: use Node 22+ or pass WebSocketImpl.');
-  let stopped = false, attempt = 0, timer;
+  let stopped = false, attempt = 0, timer, current;
   const connect = () => {
     const ws = new WebSocketImpl(API.replace(/^http/, 'ws') + '/v1/memecoin/stream?key=' + encodeURIComponent(key));
+    current = ws;
     ws.onopen = () => { attempt = 0; ws.send(JSON.stringify(mint ? { subscribe: channel, mint } : { subscribe: channel })); };
     ws.onmessage = (m) => { let e; try { e = JSON.parse(m.data); } catch { return; } if (e.type !== 'subscribed') onEvent?.(e); };
     ws.onerror = (e) => onError?.(e);
@@ -103,7 +104,7 @@ export function stream({ channel = 'launches', mint, onEvent, onError, onClose, 
       if (reconnect && !stopped) timer = setTimeout(connect, Math.min(1000 * 2 ** attempt++, maxReconnectMs));
     };
     const close = ws.close?.bind(ws);
-    ws.close = (...a) => { stopped = true; clearTimeout(timer); return close?.(...a); };
+    ws.close = (...a) => { stopped = true; clearTimeout(timer); return current && current !== ws ? current.close?.(...a) : close?.(...a); };
     return ws;
   };
   return connect();
