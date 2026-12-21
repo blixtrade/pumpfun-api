@@ -18,6 +18,10 @@ export interface PumpOptions {
   timeoutMs?: number;
   signal?: AbortSignal;
   baseUrl?: string;
+  /** Retry GET requests on HTTP 429/5xx and network errors. `true` = 2 retries. */
+  retry?: boolean | number;
+  /** Base delay for retry backoff in milliseconds (default 250). */
+  baseDelayMs?: number;
 }
 
 export type PumpResult = Promise<any>;
