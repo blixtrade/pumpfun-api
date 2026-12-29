@@ -156,3 +156,4 @@ test('stream rejects a bad channel or mint before opening a socket', async () =>
   assert.throws(() => stream({ key: 'k', channel: 'trades', mint: 'nope', WebSocketImpl: MockWS }), /doesn't look like/);
   assert.equal(built, 0);
 });
+test('stream rejects an empty mint without constructing a socket', async () => { const { stream } = await import('../index.js'); let built = 0; class Fake { constructor() { built++; } } assert.throws(() => stream({ channel: 'launches', mint: '', key: 'k', WebSocketImpl: Fake })); assert.equal(built, 0); });
