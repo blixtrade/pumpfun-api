@@ -92,7 +92,7 @@ export const pump = {
 export function stream({ channel = 'launches', mint, onEvent, onError, onClose, reconnect = false, maxReconnectMs = 30000, key = process.env.MEMECOINAPI_KEY, WebSocketImpl = globalThis.WebSocket } = {}) {
   if (!['launches', 'graduations', 'trades'].includes(channel)) throw new MemecoinApiError(`Unknown channel: ${channel}. Use launches, graduations, or trades.`, 400, 'bad_channel');
   if (channel === 'trades' && !mint) throw new MemecoinApiError('The trades channel needs a mint.', 400, 'bad_address');
-  if (mint) addr(mint, 'mint');
+  if (mint !== undefined) addr(mint, 'mint');
   if (!key) throw new MemecoinApiError('No API key. Make one at ' + KEY_URL, 401, 'missing_api_key');
   if (!WebSocketImpl) throw new Error('No WebSocket in this Node: use Node 22+ or pass WebSocketImpl.');
   let stopped = false, attempt = 0, timer, current;
